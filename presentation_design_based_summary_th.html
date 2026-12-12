@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สรุปงานวิจัย Lim et al. (2024) และแนวทางการออกแบบเชิงวิจัย (Design-Based)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #0b132b;
+      --bg-slide: #ffffff;
+      --bg-soft: #f8fafc;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-bg: #eff6ff;
+      --teal: #0f766e;
+      --teal-light: #14b8a6;
+      --teal-bg: #f0fdfa;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --rose: #be123c;
+      --rose-bg: #fff1f2;
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+      --text-main: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --font-head: 'Prompt', 'Sarabun', sans-serif;
+      --font-body: 'Sarabun', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: radial-gradient(circle at 20% 10%, #1e293b 0%, #0b132b 65%, #020617 100%);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: fixed;
+      top: 14px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      pointer-events: none;
+    }
+    .topbar-group { display: flex; gap: 8px; pointer-events: auto; align-items: center; }
+
+    .badge-top {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #e2e8f0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--font-head);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+
+    .btn-top {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #f8fafc;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-family: var(--font-head);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-top:hover { background: var(--primary); border-color: #93c5fd; transform: translateY(-1px); }
+
+    /* Stage */
+    .stage {
+      width: min(94vw, calc(84vh * 16 / 9));
+      height: min(84vh, calc(94vw * 9 / 16));
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-slide);
+      border-radius: 20px;
+      box-shadow: 0 25px 60px -15px rgba(0,0,0,0.5);
+      padding: 34px 44px 28px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(28px) scale(0.985);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s;
+      overflow: hidden;
+    }
+    .slide.active { opacity: 1; visibility: visible; transform: translateX(0) scale(1); z-index: 10; }
+    .slide.prev { transform: translateX(-28px) scale(0.985); }
+
+    /* Header */
+    .s-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 11px;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+    .s-tag {
+      display: inline-block;
+      font-family: var(--font-head);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--primary-bg);
+      color: var(--primary-dark);
+      margin-bottom: 5px;
+    }
+    .s-tag.teal { background: var(--teal-bg); color: var(--teal); }
+    .s-tag.purple { background: var(--purple-bg); color: var(--purple); }
+    .s-tag.amber { background: var(--amber-bg); color: var(--amber); }
+
+    .s-title {
+      font-family: var(--font-head);
+      font-size: clamp(20px, 2.15vw, 26px);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.28;
+    }
+    .s-num {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #f1f5f9;
+      padding: 5px 12px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .s-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .s-footer {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.8px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .s-footer a { color: var(--primary); text-decoration: none; }
+    .s-footer a:hover { text-decoration: underline; }
+
+    /* Cover */
+    .slide-cover {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0f766e 100%);
+      color: #ffffff;
+      padding: 46px 52px;
+      justify-content: space-between;
+    }
+    .cover-glow-1 {
+      position: absolute; right: -70px; top: -70px; width: 380px; height: 380px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(45,212,191,0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cover-glow-2 {
+      position: absolute; left: -60px; bottom: -80px; width: 320px; height: 320px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(96,165,250,0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cover-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 16px; border-radius: 999px; font-family: var(--font-head); font-size: 13px;
+      width: fit-content;
+    }
+    .cover-title {
+      font-family: var(--font-head);
+      font-size: clamp(25px, 3vw, 37px);
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 16px 0 12px;
+    }
+    .cover-sub {
+      font-size: clamp(15px, 1.45vw, 18.5px);
+      color: #dbeafe;
+      line-height: 1.6;
+      max-width: 92%;
+    }
+    .cover-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+    .cover-box {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .cover-box-label {
+      font-family: var(--font-head); font-size: 12px; color: #5eead4; margin-bottom: 5px; font-weight: 600;
+    }
+    .cover-box-text { font-size: 13.5px; line-height: 1.5; color: #f8fafc; }
+    .cover-box a { color: #93c5fd; word-break: break-all; }
+
+    /* Grids & Cards */
+    .g-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .g-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .g-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .g-12 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+
+    .card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .card.blue { background: var(--primary-bg); border-color: #bfdbfe; }
+    .card.teal { background: var(--teal-bg); border-color: #99f6e4; }
+    .card.amber { background: var(--amber-bg); border-color: #fde68a; }
+    .card.rose { background: var(--rose-bg); border-color: #fecdd3; }
+    .card.purple { background: var(--purple-bg); border-color: #ddd6fe; }
+
+    .c-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li {
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--text-body);
+    }
+
+    ul.list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    ul.list li { position: relative; padding-left: 16px; }
+    ul.list li::before { content: "•"; position: absolute; left: 0; color: var(--primary); font-weight: 700; }
+
+    /* Highlight Banner */
+    .banner {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-bg);
+      padding: 11px 15px;
+      border-radius: 0 12px 12px 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+    .banner.teal { border-left-color: var(--teal); background: var(--teal-bg); }
+    .banner.amber { border-left-color: var(--amber); background: var(--amber-bg); }
+
+    /* KPI */
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; text-align: center;
+    }
+    .kpi-num { font-family: var(--font-head); font-size: clamp(20px, 2.2vw, 27px); font-weight: 700; color: var(--primary-dark); }
+    .kpi-num.teal { color: var(--teal); }
+    .kpi-num.amber { color: var(--amber); }
+    .kpi-txt { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.35; }
+
+    /* Timeline */
+    .timeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .t-item {
+      background: var(--bg-soft); border: 1px solid var(--border); border-top: 4px solid var(--primary);
+      border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .t-item.focus { border-top-color: var(--teal-light); background: var(--teal-bg); }
+    .t-time { font-family: var(--font-head); font-size: 12px; font-weight: 700; color: var(--primary-dark); }
+    .t-item.focus .t-time { color: var(--teal); }
+    .t-box {
+      margin-top: auto; background: #fff; border: 1px dashed #94a3b8;
+      border-radius: 6px; padding: 5px 6px; font-size: 11.8px; line-height: 1.35; color: var(--text-body);
+    }
+
+    /* Bar Chart */
+    .chart-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 11px;
+    }
+    .bar-row { display: grid; grid-template-columns: 150px 1fr 78px; align-items: center; gap: 10px; font-size: 13px; }
+    .bar-track { height: 24px; background: #ffe4e6; border-radius: 7px; overflow: hidden; display: flex; }
+    .bar-use {
+      background: linear-gradient(90deg, #0f766e, #14b8a6); color: #fff;
+      font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .bar-dis {
+      background: #fda4af; color: #881337;
+      font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Table */
+    table.tbl {
+      width: 100%; border-collapse: collapse; font-size: 13.2px;
+      background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+    }
+    table.tbl th {
+      background: var(--primary-dark); color: #fff; font-family: var(--font-head);
+      font-weight: 500; text-align: left; padding: 9px 12px; font-size: 13px;
+    }
+    table.tbl td {
+      padding: 8px 12px; border-bottom: 1px solid var(--border);
+      color: var(--text-body); vertical-align: top; line-height: 1.48;
+    }
+    table.tbl tr:last-child td { border-bottom: none; }
+    table.tbl tr:nth-child(even) td { background: #f8fafc; }
+
+    /* Step Flow */
+    .step-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .step-badge {
+      width: 30px; height: 30px; border-radius: 9px; color: #fff;
+      font-family: var(--font-head); font-weight: 700; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--primary);
+    }
+    .step-card:nth-child(2) .step-badge { background: var(--teal); }
+    .step-card:nth-child(3) .step-badge { background: var(--amber); }
+    .step-card:nth-child(4) .step-badge { background: var(--purple); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.14); padding: 7px 14px; border-radius: 999px; z-index: 50;
+    }
+    .nav-btn {
+      background: rgba(255,255,255,0.12); border: none; color: #fff;
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; transition: background 0.2s;
+    }
+    .nav-btn:hover { background: var(--primary); }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .prog-wrap { width: 170px; height: 5px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
+    .prog-bar { height: 100%; background: linear-gradient(90deg, #38bdf8, #2dd4bf); width: 0%; transition: width 0.3s; }
+    .counter { color: #e2e8f0; font-family: var(--font-head); font-size: 13px; min-width: 50px; text-align: center; }
+
+    /* Overview Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.92); backdrop-filter: blur(10px);
+      z-index: 100; display: none; flex-direction: column; padding: 28px 40px; overflow-y: auto;
+    }
+    .modal.open { display: flex; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; color: #fff; margin-bottom: 18px; }
+    .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .ov-item {
+      background: #1e293b; border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
+      padding: 14px; color: #f8fafc; cursor: pointer; transition: all 0.2s;
+    }
+    .ov-item:hover, .ov-item.current { border-color: #2dd4bf; background: #0f172a; transform: translateY(-2px); }
+
+    @media print {
+      body { background: #fff; height: auto; width: auto; overflow: visible; display: block; }
+      .topbar, .bottom-nav, .modal { display: none !important; }
+      .stage { width: 100%; height: auto; display: block; }
+      .slide {
+        position: relative !important; opacity: 1 !important; visibility: visible !important;
+        transform: none !important; width: 100%; height: 190mm; margin-bottom: 10mm;
+        box-shadow: none; border: 1px solid #cbd5e1; page-break-after: always; break-after: page;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls -->
+  <div class="topbar">
+    <div class="topbar-group">
+      <div class="badge-top">
+        <span class="dot"></span>
+        <span>สรุปงานวิจัย Lim et al. (2024) × การออกแบบเชิงวิจัย (Design-Based)</span>
+      </div>
+    </div>
+    <div class="topbar-group">
+      <button class="btn-top" onclick="toggleOverview()">⊞ ภาพรวม (G)</button>
+      <button class="btn-top" onclick="toggleFullscreen()">⛶ เต็มจอ (F)</button>
+      <button class="btn-top" onclick="window.print()">🖨 พิมพ์ / บันทึก PDF</button>
+    </div>
+  </div>
+
+  <!-- Stage -->
+  <div class="stage">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide slide-cover active" data-title="หน้าปก: สรุปงานวิจัยและแนวทางเชิงออกแบบ">
+      <div class="cover-glow-1"></div>
+      <div class="cover-glow-2"></div>
+      <div>
+        <div class="cover-pill">📘 สรุปบทความวิจัยและแนวทางการออกแบบเชิงวิจัย (Design-Based)</div>
+        <h1 class="cover-title">
+          ผู้เรียนเรียนรู้อย่างไรเมื่อได้รับความช่วยเหลือเฉพาะบุคคลแบบทันเวลา?<br />
+          <span style="color:#5eead4; font-size:0.75em; font-weight:600;">และแนวคิดเชิงออกแบบ (Design-Based) ที่นำมาใช้กับบทเรียนออนไลน์ร่วมกับ Google Gemini</span>
+        </h1>
+        <p class="cover-sub">
+          สรุปเนื้อหาสำคัญด้วยภาษาไทยที่เข้าใจง่าย พร้อมคำแปลศัพท์ภาษาอังกฤษ และถอดบทเรียนสู่การออกแบบนวัตกรรมส่งเสริมทักษะการสร้างเว็บไซต์สำหรับธุรกิจดิจิทัล
+        </p>
+      </div>
+
+      <div class="cover-grid">
+        <div class="cover-box">
+          <div class="cover-box-label">ที่มาของบทความวิจัยต้นฉบับ (Source)</div>
+          <div class="cover-box-text">
+            <strong>Lim et al. (2024)</strong> — <em>How do students learn with real-time personalized scaffolds?</em><br />
+            วารสาร <em>British Journal of Educational Technology</em>, 55(4), 1309–1327<br />
+            <a href="https://bera-journals.onlinelibrary.wiley.com/doi/10.1111/bjet.13414" target="_blank" rel="noopener">https://bera-journals.onlinelibrary.wiley.com/doi/10.1111/bjet.13414</a>
+          </div>
+        </div>
+        <div class="cover-box">
+          <div class="cover-box-label">งานวิจัยของเราที่นำมาเชื่อมโยง</div>
+          <div class="cover-box-text">
+            <strong>การพัฒนาบทเรียนออนไลน์ร่วมกับโมเดลภาษาขนาดใหญ่ (Large Language Model: LLM) Google Gemini</strong><br />
+            เพื่อส่งเสริมทักษะการสร้างเว็บไซต์สำหรับธุรกิจดิจิทัล<br />
+            นักเรียน ปวช. 2 วิทยาลัยอาชีวศึกษาแพร่ | นางสาวพัชราภรณ์ บุญทั่ง (69092136)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: WHY THIS STUDY MATTERS -->
+    <section class="slide" data-title="ที่มาและเป้าหมายของงานวิจัย Lim et al. (2024)">
+      <div class="s-header">
+        <div>
+          <span class="s-tag">ส่วนที่ 1 • สรุปงานวิจัย</span>
+          <h2 class="s-title">ทำไมงานวิจัยนี้จึงสำคัญ? (ที่มาและคำถามวิจัย)</h2>
+        </div>
+        <div class="s-num">02 / 11</div>
+      </div>
+      <div class="s-body">
+        <div class="g-2">
+          <div class="card blue">
+            <div class="c-title">🔍 ปัญหาที่พบจากงานก่อนหน้า</div>
+            <ul class="list">
+              <li>การเรียนออนไลน์ให้ได้ผล ผู้เรียนต้องมี <strong>การเรียนรู้แบบกำกับตนเอง (Self-Regulated Learning: SRL)</strong> คือ วางแผน ลงมือทำ ตรวจสอบ และปรับปรุงวิธีเรียนด้วยตัวเอง</li>
+              <li>ก่อนหน้านี้คณะผู้วิจัย (Lim et al., 2023) เคยให้ <strong>ความช่วยเหลือเฉพาะบุคคล (Personalized Scaffolds)</strong> แล้วดูคะแนนรวมทั้งหมด กลับพบว่า <strong>คะแนนไม่ได้สูงกว่ากลุ่มที่ไม่ได้รับความช่วยเหลือ</strong></li>
+              <li>จึงเกิดคำถามว่า <em>“ระหว่างที่เรียนอยู่จริง ๆ ผู้เรียนใช้งานคำแนะนำอย่างไร และพฤติกรรมการเรียนเปลี่ยนไปตรงไหนบ้าง?”</em></li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <div class="c-title">❓ คำถามวิจัย 3 ข้อหลัก</div>
+            <ul class="list">
+              <li><strong>ข้อ 1:</strong> ผู้เรียนใช้คำแนะนำเฉพาะบุคคลอย่างไร (กดใช้ หรือกดปิดทิ้ง) และทำกิจกรรมการเรียนแบบใดในช่วงเวลาใด?</li>
+              <li><strong>ข้อ 2:</strong> กลุ่มที่ได้คำแนะนำกำกับการเรียนต่างจากกลุ่มที่ไม่ได้คำแนะนำหรือไม่ ทั้งด้าน <strong>ความถี่ของกิจกรรม</strong> และ <strong>ลำดับการทำงานตามเวลา</strong>?</li>
+              <li><strong>ข้อ 3:</strong> พฤติกรรมการเรียนในระดับละเอียดและการใช้คำแนะนำ สัมพันธ์กับ <strong>ผลการเรียน</strong> อย่างไร?</li>
+            </ul>
+          </div>
+        </div>
+        <div class="banner amber">
+          <strong>ใจความสำคัญ:</strong> งานวิจัยนี้ไม่ได้ดูแค่ “คะแนนสอบตอนจบ” แต่เจาะลึกเข้าไปดู <strong>กระบวนการเรียนในแต่ละช่วงเวลา (Fine-grained Analysis: การวิเคราะห์ระดับละเอียด)</strong> เพื่อหาวิธีออกแบบระบบช่วยเหลือให้ดีขึ้น
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>ที่มา: Lim et al. (2024), British Journal of Educational Technology, 55(4), 1309–1327</span>
+        <a href="https://bera-journals.onlinelibrary.wiley.com/doi/10.1111/bjet.13414" target="_blank" rel="noopener">doi.org/10.1111/bjet.13414</a>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: METHOD & HOW THE SYSTEM WORKS -->
+    <section class="slide" data-title="วิธีวิจัยและกลไกการให้คำแนะนำแบบทันเวลา">
+      <div class="s-header">
+        <div>
+          <span class="s-tag">ส่วนที่ 1 • วิธีวิจัย</span>
+          <h2 class="s-title">การทดลองและระบบ AI แบบอิงกฎ (Rule-Based AI) ทำงานอย่างไร?</h2>
+        </div>
+        <div class="s-num">03 / 11</div>
+      </div>
+      <div class="s-body">
+        <div class="g-4">
+          <div class="kpi">
+            <div class="kpi-num">59 คน</div>
+            <div class="kpi-txt">นักศึกษามหาวิทยาลัย<br />(ทดลองก่อน–หลังเรียน)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num teal">30 คน</div>
+            <div class="kpi-txt">กลุ่มทดลอง (PS)<br />ได้รับความช่วยเหลือเฉพาะบุคคล</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num amber">29 คน</div>
+            <div class="kpi-txt">กลุ่มควบคุม (NS)<br />เรียนเองโดยไม่มีคำแนะนำ</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num">45 นาที</div>
+            <div class="kpi-txt">อ่านเนื้อหา 3 เรื่อง<br />+ เขียนเรียงความ 300–400 คำ</div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px 15px;">
+          <div class="c-title">⚙️ การทำงานของระบบแบบ “ถ้า...ให้ทำ...” (IF–THEN) และข้อมูลร่องรอยการใช้งาน (Trace Data)</div>
+          <p>ระบบเก็บ <strong>ข้อมูลร่องรอยการใช้งาน (Trace Data)</strong> เช่น การคลิกเมาส์ การเปลี่ยนหน้า และการพิมพ์ แล้วแปลงเป็นกิจกรรมกำกับตนเอง จากนั้นใช้กฎ <strong>ถ้ายังไม่ได้ทำสิ่งนี้ (IF) → ให้แสดงคำแนะนำเฉพาะบุคคล (THEN)</strong> ใน 5 จุดเวลาสำคัญ:</p>
+        </div>
+
+        <div class="timeline">
+          <div class="t-item">
+            <div class="t-time">ช่วง 1 (0–2 น.)</div>
+            <div class="t-box"><strong>ชุด 1 (นาที 2):</strong><br />ช่วยทำความเข้าใจงาน</div>
+          </div>
+          <div class="t-item">
+            <div class="t-time">ช่วง 2 (2–7 น.)</div>
+            <div class="t-box"><strong>ชุด 2 (นาที 7):</strong><br />กระตุ้นให้เริ่มอ่าน</div>
+          </div>
+          <div class="t-item">
+            <div class="t-time">ช่วง 3 (7–16 น.)</div>
+            <div class="t-box"><strong>ชุด 3 (นาที 16):</strong><br />ช่วยติดตามการอ่าน</div>
+          </div>
+          <div class="t-item focus">
+            <div class="t-time">ช่วง 4 (16–21 น.)</div>
+            <div class="t-box"><strong>ชุด 4 (นาที 21):</strong><br />กระตุ้นให้เริ่มเขียน</div>
+          </div>
+          <div class="t-item focus">
+            <div class="t-time">ช่วง 5 (21–35 น.)</div>
+            <div class="t-box"><strong>ชุด 5 (นาที 35):</strong><br />ช่วยติดตามการเขียน</div>
+          </div>
+          <div class="t-item focus">
+            <div class="t-time">ช่วง 6 (35–45 น.)</div>
+            <div class="t-box"><strong>จบภารกิจ:</strong><br />สอบหลังเรียน + ประยุกต์ใช้</div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>หมายเหตุ: ระบบนี้จัดอยู่ในระดับการทำงานอัตโนมัติภายใต้เงื่อนไข (Conditional Automation: ระดับ 3 จาก 6 ระดับของ Molenaar, 2021)</span>
+        <span>Lim et al. (2024)</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: FINDING 1 -->
+    <section class="slide" data-title="ผลวิจัยข้อ 1: ผู้เรียนใช้คำแนะนำจริงมากน้อยแค่ไหน?">
+      <div class="s-header">
+        <div>
+          <span class="s-tag">ส่วนที่ 1 • ผลการวิจัย (ข้อที่ 1)</span>
+          <h2 class="s-title">ผู้เรียนใช้คำแนะนำแค่ประมาณครึ่งเดียว และกดปิดทิ้งมากขึ้นช่วงท้าย</h2>
+        </div>
+        <div class="s-num">04 / 11</div>
+      </div>
+      <div class="s-body">
+        <div class="g-12">
+          <div class="chart-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-family:var(--font-head); font-size:14.5px;">การใช้งานคำแนะนำของกลุ่มทดลอง (30 คน)</strong>
+              <span style="font-size:12px;">
+                <span style="display:inline-block; width:10px; height:10px; background:#0f766e; border-radius:2px;"></span> กดใช้งาน (Interaction) &nbsp;
+                <span style="display:inline-block; width:10px; height:10px; background:#fda4af; border-radius:2px;"></span> กดปิดทิ้ง (Dismissal)
+              </span>
+            </div>
+            <div class="bar-row">
+              <div><strong>ชุด 1:</strong> เข้าใจงาน (น.2)</div>
+              <div class="bar-track">
+                <div class="bar-use" style="width:73.3%;">22 คน</div>
+                <div class="bar-dis" style="width:26.7%;">8</div>
+              </div>
+              <div style="color:#0f766e; font-weight:600;">ใช้มากสุด</div>
+            </div>
+            <div class="bar-row">
+              <div><strong>ชุด 2:</strong> เริ่มอ่าน (น.7)</div>
+              <div class="bar-track">
+                <div class="bar-use" style="width:60%;">18 คน</div>
+                <div class="bar-dis" style="width:40%;">12</div>
+              </div>
+              <div style="color:#64748b;">ลดลง</div>
+            </div>
+            <div class="bar-row">
+              <div><strong>ชุด 3:</strong> ตรวจอ่าน (น.16)</div>
+              <div class="bar-track">
+                <div class="bar-use" style="width:43.3%;">13 คน</div>
+                <div class="bar-dis" style="width:56.7%;">17</div>
+              </div>
+              <div style="color:#be123c;">ปิด > ครึ่ง</div>
+            </div>
+            <div class="bar-row">
+              <div><strong>ชุด 4:</strong> เริ่มเขียน (น.21)</div>
+              <div class="bar-track">
+                <div class="bar-use" style="width:53.3%;">16 คน</div>
+                <div class="bar-dis" style="width:46.7%;">14</div>
+              </div>
+              <div style="color:#1d4ed8; font-weight:600;">กลับมาใช้</div>
+            </div>
+            <div class="bar-row">
+              <div><strong>ชุด 5:</strong> ตรวจเขียน (น.35)</div>
+              <div class="bar-track">
+                <div class="bar-use" style="width:40%;">12 คน</div>
+                <div class="bar-dis" style="width:60%;">18</div>
+              </div>
+              <div style="color:#be123c; font-weight:600;">ปิดมากสุด</div>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:8px; font-size:13px; color:var(--text-body);">
+              ค่าเฉลี่ยการใช้งานตลอดคาบ: <strong>2.70 ชุด จาก 5 ชุด</strong> (ส่วนเบี่ยงเบนมาตรฐาน 1.68)
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card amber">
+              <div class="c-title">🧠 ทำไมจึงกดปิดทิ้งมากขึ้น?</div>
+              <p>เมื่อเข้าสู่ช่วงเขียนเรียงความ งานมีความซับซ้อนและใช้สมาธิสูง ผู้เรียนเกิด <strong>ภาระทางปัญญา (Cognitive Load)</strong> จึงเหลือพลังงานไม่พอจะอ่านหน้าต่างคำแนะนำที่เด้งขึ้นมา และเลือกกดปิดทิ้งแทน</p>
+            </div>
+            <div class="card blue">
+              <div class="c-title">💡 บทเรียนสำคัญจากการค้นพบนี้</div>
+              <p>การให้คำแนะนำ <strong>“มากครั้ง” ไม่ได้แปลว่า “ดีขึ้น”</strong> ถ้าเด้งขึ้นมาผิดจังหวะอาจกลายเป็นสิ่งรบกวน ควรเน้นจังหวะที่ผู้เรียนต้องการความช่วยเหลือจริง ๆ</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>ศัพท์สำคัญ: Scaffold Interaction = การมีปฏิสัมพันธ์/เลือกใช้คำแนะนำ | Scaffold Dismissal = การปิดคำแนะนำทันทีโดยไม่ใช้งาน</span>
+        <span>Table 3, Lim et al. (2024)</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: FINDING 2 -->
+    <section class="slide" data-title="ผลวิจัยข้อ 2: ความช่วยเหลือเปลี่ยนวิธีเรียนอย่างไร?">
+      <div class="s-header">
+        <div>
+          <span class="s-tag">ส่วนที่ 1 • ผลการวิจัย (ข้อที่ 2)</span>
+          <h2 class="s-title">ความช่วยเหลือเปลี่ยน “วิธีเรียน” และ “ลำดับการทำงาน” อย่างชัดเจนในช่วงครึ่งหลัง</h2>
+        </div>
+        <div class="s-num">05 / 11</div>
+      </div>
+      <div class="s-body">
+        <div class="g-2">
+          <div class="card blue">
+            <div class="c-title">📈 1. ความถี่ของกิจกรรมที่เพิ่มขึ้นอย่างมีนัยสำคัญ</div>
+            <p style="font-size:13px; color:#1e3a8a;">(กลุ่มที่ได้คำแนะนำทำมากกว่ากลุ่มควบคุมอย่างมีนัยสำคัญทางสถิติ หลังปรับเกณฑ์ Bonferroni α = 0.0125)</p>
+            <ul class="list">
+              <li><strong>การคิดระดับสูง (High Cognition)</strong> เช่น สรุป เชื่อมโยง และเรียบเรียงเขียนเรียงความ — สูงกว่าชัดเจนในภาพรวม (p = 0.003) และช่วงที่ 5 (นาที 21–35)</li>
+              <li><strong>การอ่านซ้ำ (Rereading)</strong> กลับไปทบทวนเนื้อหา — สูงกว่าชัดเจนในภาพรวม (p = 0.004)</li>
+              <li><strong>การคิดเกี่ยวกับการเรียน (Metacognition)</strong> เช่น ตรวจสอบและปรับแก้งาน — สูงกว่าชัดเจนในช่วงที่ 6 (นาที 35–45, p = 0.010)</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <div class="c-title">🔄 2. ลำดับการเรียนที่ดีขึ้น (Process Mining: การวิเคราะห์ลำดับกระบวนการ)</div>
+            <p style="font-size:13px; color:#0f766e;">(วิเคราะห์ช่วงครึ่งหลัง นาทีที่ 16–45 เปรียบเทียบโอกาสการเปลี่ยนกิจกรรม)</p>
+            <ul class="list">
+              <li><strong>เริ่มลงมือเขียนเร็วกว่า:</strong> โอกาสเริ่มเขียน 24% เทียบกับกลุ่มควบคุม 10%</li>
+              <li><strong>ทำงานต่อเนื่องไม่วอกแวก:</strong> โอกาสเขียนต่อเนื่อง (Self-loop) สูงถึง 49%</li>
+              <li><strong>อ่านอย่างมีสติและทบทวนเฉพาะจุด:</strong> ตรวจสอบความเข้าใจระหว่างอ่าน (23%) และกลับไปอ่านซ้ำเฉพาะส่วนที่ต้องใช้ระหว่างเขียน (23%)</li>
+              <li><strong>เชื่อมวงจรกำกับตนเองได้ดีขึ้น:</strong> วางแผนแล้วไปอ่านเนื้อหาใหม่ (80%) และประเมินแล้วตรวจสอบต่อ (40%)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="banner">
+          <strong>ข้อสังเกตน่าสนใจ:</strong> แม้ผู้เรียนจะกดปิดคำแนะนำมากขึ้นในช่วงท้าย แต่พฤติกรรมการเรียนช่วงครึ่งหลังกลับดีกว่ากลุ่มควบคุมอย่างชัดเจน แสดงว่า <strong>คำแนะนำช่วงต้นช่วยวางรากฐานวิธีเรียนต่อเนื่องไปจนจบคาบ</strong>
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>MANOVA (Pillai’s trace): p = 0.005, partial η² = 0.240 | First-Order Markov Models (แบบจำลองมาร์คอฟอันดับหนึ่ง)</span>
+        <span>Lim et al. (2024)</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: FINDING 3 & LIMITATIONS -->
+    <section class="slide" data-title="ผลวิจัยข้อ 3: ความสัมพันธ์กับคะแนนและข้อจำกัด">
+      <div class="s-header">
+        <div>
+          <span class="s-tag">ส่วนที่ 1 • ผลการวิจัย (ข้อที่ 3) และข้อจำกัด</span>
+          <h2 class="s-title">ทำกิจกรรมบ่อยขึ้น ≠ คะแนนดีขึ้น แต่ “การใช้คำแนะนำอย่างเหมาะสม” สัมพันธ์กับผลงาน</h2>
+        </div>
+        <div class="s-num">06 / 11</div>
+      </div>
+      <div class="s-body">
+        <div class="g-2">
+          <div class="card teal">
+            <div class="c-title">🎯 ผลลัพธ์ด้านคะแนนและความสัมพันธ์</div>
+            <ul class="list">
+              <li>ทั้งสองกลุ่มมีคะแนนหลังเรียนเพิ่มขึ้นจากก่อนเรียนอย่างมีนัยสำคัญ (p &lt; 0.001) แต่ <strong>คะแนนเฉลี่ยระหว่างกลุ่มทดลองกับกลุ่มควบคุมไม่แตกต่างกัน</strong></li>
+              <li><strong>ความถี่ของกิจกรรมการกำกับตนเอง</strong> ไม่มีความสัมพันธ์อย่างมีนัยสำคัญกับคะแนนสอบหรือคะแนนเรียงความ</li>
+              <li><strong>การมีปฏิสัมพันธ์กับคำแนะนำ (Scaffold Interaction)</strong> เป็นตัวแปรเดียวที่ <strong>สัมพันธ์ทางบวกกับคะแนนเรียงความอย่างมีนัยสำคัญ (r<sub>s</sub> = 0.53, p = 0.003)</strong></li>
+            </ul>
+            <p style="font-size:12.5px; color:#0f766e; background:#fff; padding:7px 10px; border-radius:8px;">
+              * หมายเหตุ: ความสัมพันธ์ (Correlation) ไม่ใช่การยืนยันเหตุและผล แต่ชี้ว่า “คุณภาพการมีปฏิสัมพันธ์กับคำแนะนำ” สำคัญกว่าการนับจำนวนครั้งที่ทำกิจกรรม
+            </p>
+          </div>
+
+          <div class="card rose">
+            <div class="c-title">🚧 ข้อจำกัดของงานวิจัย Lim et al. (2024)</div>
+            <ul class="list">
+              <li><strong>ขนาดกลุ่มตัวอย่างจำกัด (59 คน)</strong> และใช้เวลาทดลองสั้นเพียง 45 นาที</li>
+              <li><strong>ใช้เฉพาะข้อมูลร่องรอยการใช้งาน (Trace Data)</strong> ยังไม่ได้เก็บข้อมูลจากหลายช่องทางประกอบกัน</li>
+              <li><strong>ข้อจำกัดของระบบอิงกฎ (Rule-Based AI):</strong> ต้องกำหนดเงื่อนไขตายตัวไว้ล่วงหน้า มีความหน่วงในการช่วยเหลือ และ <strong>รับมือกับสถานการณ์ที่ไม่คาดคิดได้ไม่ดี</strong></li>
+              <li><strong>ข้อเสนอของผู้วิจัย:</strong> ควรนำเทคโนโลยี <strong>ปัญญาประดิษฐ์ (AI) ที่ยืดหยุ่นกว่า</strong> มาช่วยปรับคำแนะนำให้เหมาะกับสถานการณ์จริง</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>ข้อจำกัดเรื่องความยืดหยุ่นของระบบอิงกฎ คือ “จุดเปิดโอกาส” ที่งานวิจัยของเราใช้ Google Gemini เข้ามาเติมเต็มได้</span>
+        <span>Table 5 &amp; 6, Discussion, Lim et al. (2024)</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: OUR RESEARCH OVERVIEW -->
+    <section class="slide" data-title="เชื่อมโยงสู่งานวิจัยของเรา (บทเรียนออนไลน์ + Google Gemini)">
+      <div class="s-header">
+        <div>
+          <span class="s-tag teal">ส่วนที่ 2 • งานวิจัยของเรา</span>
+          <h2 class="s-title">ภาพรวมงานวิจัยของเรา: บทเรียนออนไลน์ร่วมกับ Google Gemini (ปวช. 2)</h2>
+        </div>
+        <div class="s-num">07 / 11</div>
+      </div>
+      <div class="s-body">
+        <div class="g-3">
+          <div class="card blue">
+            <div class="c-title">🏫 บริบทและกลุ่มตัวอย่าง</div>
+            <ul class="list">
+              <li><strong>รายวิชา:</strong> การสร้างเว็บไซต์สำหรับธุรกิจดิจิทัล (HTML, CSS, JavaScript เบื้องต้น และการแก้ข้อผิดพลาด)</li>
+              <li><strong>กลุ่มตัวอย่าง:</strong> นักเรียน ปวช. 2 วิทยาลัยอาชีวศึกษาแพร่ <strong>26 คน</strong> (จากประชากร จ.แพร่ 65 คน)</li>
+              <li><strong>ระยะเวลา:</strong> 1 ภาคเรียน (18 สัปดาห์)</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <div class="c-title">🧩 ส่วนประกอบของระบบที่พัฒนา</div>
+            <ul class="list">
+              <li>เนื้อหาและตัวอย่างโค้ดตามโจทย์ธุรกิจจริง</li>
+              <li>พื้นที่ฝึกเขียนโค้ด (Coding Lab) และแสดงผลทันที</li>
+              <li><strong>ระบบตรวจโค้ดตามกฎ (Rule-Based Code Checker)</strong></li>
+              <li><strong>Google Gemini</strong> อธิบายจุดผิดและให้คำแนะนำ (ไม่เฉลยโค้ดสำเร็จรูป)</li>
+              <li>ส่วนบันทึกความก้าวหน้าและร่องรอยการฝึก</li>
+            </ul>
+          </div>
+          <div class="card purple">
+            <div class="c-title">📏 เกณฑ์การประเมินผล 3 ด้าน</div>
+            <ul class="list">
+              <li><strong>ประสิทธิภาพบทเรียน (E1/E2):</strong> ตามเกณฑ์ 80/80</li>
+              <li><strong>ทักษะปฏิบัติจริง:</strong> สอบก่อน–หลังเรียน (One-Group Pre–Post) ใช้ <strong>เกณฑ์ประเมินแบบแยกองค์ประกอบ (Analytic Rubric)</strong> โดย <strong>ห้ามใช้ AI ตอนสอบ</strong></li>
+              <li><strong>ความพึงพอใจ:</strong> แบบสอบถาม 5 ระดับ</li>
+            </ul>
+          </div>
+        </div>
+        <div class="banner teal">
+          <strong>ความสอดคล้องหลัก:</strong> ทั้งสองงานใช้ฐานคิด <strong>การเรียนรู้แบบกำกับตนเอง (SRL)</strong> และการให้ความช่วยเหลือที่ <strong>ไม่ทำงานแทนผู้เรียน</strong>เหมือนกัน แต่งานของเราต่อยอดข้อจำกัดของ Lim et al. (2024) ด้วยการผสาน <strong>Google Gemini</strong> เข้ากับ <strong>ระบบตรวจโค้ดตามกฎ</strong>
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>ผู้วิจัย: นางสาวพัชราภรณ์ บุญทั่ง (69092136) | ฐานทฤษฎี: ADDIE (Branch, 2009), Merrill (2002), Zimmerman (2002), Hattie &amp; Timperley (2007)</span>
+        <span>07 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: DESIGN-BASED PRINCIPLES 1-3 -->
+    <section class="slide" data-title="Design-Based ที่นำมาใช้ได้ (ด้านที่ 1–3)">
+      <div class="s-header">
+        <div>
+          <span class="s-tag purple">ส่วนที่ 3 • แนวทางเชิงออกแบบ (Design-Based)</span>
+          <h2 class="s-title">แนวคิดเชิงออกแบบ (Design-Based) จาก Lim et al. ที่นำมาใช้กับงานเรา (ด้านที่ 1–3)</h2>
+        </div>
+        <div class="s-num">08 / 11</div>
+      </div>
+      <div class="s-body">
+        <div class="g-3" style="flex:1;">
+          <div class="card blue">
+            <div class="c-title">1️⃣ สถาปัตยกรรมแบบผสม<br /><span style="font-size:12px; color:#1e40af; font-weight:500;">(Hybrid Scaffolding Architecture)</span></div>
+            <p><strong>ได้จาก Lim et al.:</strong> ระบบอิงกฎ (Rule-Based) เสถียรแต่ไม่ยืดหยุ่นเมื่อเจอปัญหาที่ไม่คาดคิด</p>
+            <p style="background:#fff; padding:9px; border-radius:8px; border:1px solid #bfdbfe; margin-top:auto;">
+              <strong>นำมาใช้ในงานเรา:</strong> แยกหน้าที่ชัด — ใช้ <strong>ระบบตรวจโค้ดตามกฎ</strong> ตัดสินผ่าน/ไม่ผ่านอย่างแม่นยำ แล้วใช้ <strong>Google Gemini</strong> อธิบายสาเหตุข้อผิดพลาดที่หลากหลายได้ยืดหยุ่นโดยไม่เฉลยโค้ด
+            </p>
+          </div>
+
+          <div class="card teal">
+            <div class="c-title">2️⃣ คำแนะนำทันจังหวะและปรับระดับ<br /><span style="font-size:12px; color:#0f766e; font-weight:500;">(Just-in-Time &amp; Graduated Hints)</span></div>
+            <p><strong>ได้จาก Lim et al.:</strong> การเด้งหน้าต่างคำแนะนำถี่เกินไปช่วงงานยาก เพิ่มภาระทางปัญญาจนผู้เรียนกดปิดทิ้ง</p>
+            <p style="background:#fff; padding:9px; border-radius:8px; border:1px solid #99f6e4; margin-top:auto;">
+              <strong>นำมาใช้ในงานเรา:</strong> ไม่เด้งรบกวนขณะพิมพ์ แต่ให้ขอคำแนะนำเมื่อตรวจโค้ดไม่ผ่านแบบ <strong>ปรับ 3 ระดับ</strong> (1. ชี้จุดผิด → 2. อธิบายแนวคิด → 3. ตัวอย่างย่อยที่ไม่ใช่เฉลย)
+            </p>
+          </div>
+
+          <div class="card amber">
+            <div class="c-title">3️⃣ ปฐมนิเทศ “ทำไม” คู่กับ “อย่างไร”<br /><span style="font-size:12px; color:#b45309; font-weight:500;">(Onboarding “Why” + “How”)</span></div>
+            <p><strong>ได้จาก Lim et al.:</strong> ผู้เรียนใช้คำแนะนำแค่ครึ่งเดียว เพราะการอบรมก่อนเรียนสอนแค่วิธีกดใช้ ไม่ได้อธิบายประโยชน์</p>
+            <p style="background:#fff; padding:9px; border-radius:8px; border:1px solid #fde68a; margin-top:auto;">
+              <strong>นำมาใช้ในงานเรา:</strong> ใน <strong>สัปดาห์ที่ 1</strong> สอนทั้งวิธีใช้งานระบบ และอธิบายให้เห็นชัดเจนว่า <em>การอ่านคำแนะนำแล้วแก้โค้ดเอง</em> จะช่วยให้ทำข้อสอบจริง (ห้ามใช้ AI) ได้ดีขึ้น
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>การวิจัยเชิงออกแบบ (Design-Based Research: DBR) มุ่งแปลงข้อค้นพบจากงานวิจัยให้เป็นหลักการออกแบบที่ใช้งานได้จริง</span>
+        <span>ด้านที่ 1–3 จาก 5 ด้าน</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: DESIGN-BASED PRINCIPLES 4-5 -->
+    <section class="slide" data-title="Design-Based ที่นำมาใช้ได้ (ด้านที่ 4–5)">
+      <div class="s-header">
+        <div>
+          <span class="s-tag purple">ส่วนที่ 3 • แนวทางเชิงออกแบบ (Design-Based)</span>
+          <h2 class="s-title">แนวคิดเชิงออกแบบ (Design-Based) ที่นำมาใช้กับงานเรา (ด้านที่ 4–5)</h2>
+        </div>
+        <div class="s-num">09 / 11</div>
+      </div>
+      <div class="s-body">
+        <div class="g-2" style="flex:1;">
+          <div class="card purple">
+            <div class="c-title">4️⃣ ฝังวงจรการกำกับตนเองในทุกภารกิจ<br /><span style="font-size:12.5px; color:#6d28d9; font-weight:500;">(SRL-Embedded Coding Workflow)</span></div>
+            <p><strong>ได้จาก Lim et al.:</strong> คำแนะนำช่วงต้นช่วยวางรากฐานวิธีเรียนช่วงหลัง และควรช่วยให้ผู้เรียนเชื่อมโยงการวางแผน–ลงมือทำ–ตรวจสอบอย่างเป็นระบบ</p>
+            <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #ddd6fe; margin-top:auto;">
+              <strong>นำมาใช้ในห้องฝึกเขียนโค้ด (Coding Lab) ของเรา:</strong>
+              <ul class="list" style="margin-top:6px;">
+                <li><strong>ก่อนทำ (วางแผน):</strong> ให้นักเรียนตั้งเป้าหมายสั้น ๆ ว่าจะสร้างส่วนใดของเว็บ</li>
+                <li><strong>ระหว่างทำ (ปฏิบัติและตรวจสอบ):</strong> เขียนโค้ด → ตรวจตามกฎ → รับคำแนะนำจาก Gemini → แก้ไขเอง</li>
+                <li><strong>หลังทำ (สะท้อนผล):</strong> บันทึกข้อผิดพลาดที่พบและวิธีแก้สำหรับงานถัดไป</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card rose">
+            <div class="c-title">5️⃣ แยกการวัด “กระบวนการ” ออกจาก “คะแนนทักษะจริง”<br /><span style="font-size:12.5px; color:#be123c; font-weight:500;">(Process Tracking vs. Skill Outcome)</span></div>
+            <p><strong>ได้จาก Lim et al.:</strong> ความถี่การคลิกหรือทำกิจกรรมอย่างเดียวไม่ทำนายคะแนน แต่ <strong>การทำตามคำแนะนำต่อจริง (Scaffold Compliance)</strong> คือสิ่งที่ควรติดตาม</p>
+            <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid #fecdd3; margin-top:auto;">
+              <strong>นำมาใช้ในการวัดและประเมินผลของเรา:</strong>
+              <ul class="list" style="margin-top:6px;">
+                <li><strong>ข้อมูลร่องรอยการใช้งาน (Trace Data):</strong> เก็บจำนวนครั้งที่ตรวจโค้ด การขอคำแนะนำ และการแก้โค้ดจนผ่านหลังรับคำแนะนำ <em>(ใช้ติดตามกระบวนการ ไม่นำมาคิดเป็นคะแนนสอบ)</em></li>
+                <li><strong>คะแนนทักษะจริง:</strong> วัดจากการสร้างเว็บไซต์ด้วยตนเองในโหมด <strong>ห้ามใช้ AI</strong> ด้วยเกณฑ์ประเมินแบบแยกองค์ประกอบ (Analytic Rubric)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>ศัพท์สำคัญ: Scaffold Compliance = การที่ผู้เรียนรับคำแนะนำแล้วนำไปลงมือปฏิบัติหรือปรับแก้ผลงานต่อจริง</span>
+        <span>ด้านที่ 4–5 จาก 5 ด้าน</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: DBR CYCLE x ADDIE -->
+    <section class="slide" data-title="วงจรการพัฒนาแบบ Design-Based ผสาน ADDIE">
+      <div class="s-header">
+        <div>
+          <span class="s-tag purple">ส่วนที่ 3 • วงจรการดำเนินงาน</span>
+          <h2 class="s-title">การดำเนินงานแบบ Design-Based (การวิจัยเชิงออกแบบ) ผสานกรอบ ADDIE</h2>
+        </div>
+        <div class="s-num">10 / 11</div>
+      </div>
+      <div class="s-body">
+        <p style="font-size:14px; color:var(--text-body);">
+          งานวิจัยของเราสามารถนำ <strong>วงจรการวิจัยเชิงออกแบบ (Design-Based Research: DBR)</strong> ซึ่งเน้นการสร้างและปรับปรุงซ้ำในสภาพชั้นเรียนจริง มาเดินควบคู่กับขั้นตอน <strong>ADDIE</strong> ได้อย่างลงตัวดังนี้:
+        </p>
+
+        <div class="g-4" style="flex:1;">
+          <div class="step-card">
+            <div class="step-badge">1</div>
+            <div class="c-title" style="font-size:14px;">วิเคราะห์ปัญหาและบริบท<br /><span style="font-size:11.5px; color:#64748b;">(Analysis &amp; Exploration)</span></div>
+            <p style="font-size:13px;">วิเคราะห์ปัญหาการเขียนโค้ดของ ปวช.2 และนำบทเรียนจาก Lim et al. (เรื่องภาระทางปัญญาและการปิดคำแนะนำทิ้ง) มาเป็นโจทย์ตั้งต้น</p>
+          </div>
+          <div class="step-card">
+            <div class="step-badge">2</div>
+            <div class="c-title" style="font-size:14px;">ออกแบบและสร้างต้นแบบ<br /><span style="font-size:11.5px; color:#64748b;">(Design &amp; Construction)</span></div>
+            <p style="font-size:13px;">สร้างบทเรียนออนไลน์ + ระบบตรวจโค้ดตามกฎ + Google Gemini ปรับ 3 ระดับ (ห้ามเฉลย) + กิจกรรมกำกับตนเอง (SRL)</p>
+          </div>
+          <div class="step-card">
+            <div class="step-badge">3</div>
+            <div class="c-title" style="font-size:14px;">ทดลองและปรับปรุงซ้ำ<br /><span style="font-size:11.5px; color:#64748b;">(Iterative Evaluation)</span></div>
+            <p style="font-size:13px;">ให้ผู้เชี่ยวชาญ 3 ท่านตรวจ + ทดลองใช้เบื้องต้น (Tryout) ปรับระบบให้ลงตัว แล้วทดลองจริง 18 สัปดาห์ พร้อมเก็บ Trace Data + E1/E2 + Rubric</p>
+          </div>
+          <div class="step-card">
+            <div class="step-badge">4</div>
+            <div class="c-title" style="font-size:14px;">สรุปหลักการออกแบบ<br /><span style="font-size:11.5px; color:#64748b;">(Design Principles)</span></div>
+            <p style="font-size:13px;">ได้ทั้ง <strong>นวัตกรรมบทเรียนที่ผ่านเกณฑ์ 80/80</strong> และ <strong>แนวทางการออกแบบ AI ช่วยสอนเขียนโค้ด</strong> สำหรับระดับอาชีวศึกษา</p>
+          </div>
+        </div>
+
+        <div class="banner teal">
+          <strong>จุดเด่นของการทำแบบ Design-Based:</strong> ไม่ใช่แค่สร้างสื่อแล้วทดลองครั้งเดียวจบ แต่ใช้ข้อมูลการใช้งานจริง (Trace Data) และผลการทดสอบเบื้องต้นมา <strong>ปรับจูนคำแนะนำของ Gemini ให้ตรงจังหวะและช่วยผู้เรียนได้จริง</strong>
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>ADDIE (Branch, 2009) = Analysis (วิเคราะห์), Design (ออกแบบ), Development (พัฒนา), Implementation (นำไปใช้), Evaluation (ประเมินผล)</span>
+        <span>10 / 11</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: CONCLUSION & REFERENCES -->
+    <section class="slide" data-title="บทสรุปและที่มาของเอกสารอ้างอิง">
+      <div class="s-header">
+        <div>
+          <span class="s-tag teal">บทสรุปและแหล่งอ้างอิง</span>
+          <h2 class="s-title">สรุปภาพรวมและเอกสารอ้างอิง (References)</h2>
+        </div>
+        <div class="s-num">11 / 11</div>
+      </div>
+      <div class="s-body">
+        <div class="g-2">
+          <div class="card blue">
+            <div class="c-title">📌 สิ่งที่ได้จาก Lim et al. (2024)</div>
+            <ul class="list">
+              <li>ความช่วยเหลือเฉพาะบุคคลช่วยปรับ <strong>วิธีเรียนและลำดับการทำงาน</strong> (คิดระดับสูง อ่านซ้ำ และตรวจสอบมากขึ้น)</li>
+              <li>ผู้เรียนใช้คำแนะนำแค่ ~50% และมักปิดทิ้งช่วงงานยาก → ต้องออกแบบให้ <strong>ไม่รบกวนและตรงจังหวะ</strong></li>
+              <li><strong>การมีปฏิสัมพันธ์กับคำแนะนำอย่างเหมาะสม</strong> สัมพันธ์กับคุณภาพชิ้นงานมากที่สุด (r<sub>s</sub> = 0.53)</li>
+              <li>ระบบอิงกฎอย่างเดียวไม่ยืดหยุ่นพอ → สนับสนุนการนำ <strong>Google Gemini</strong> มาทำงานร่วมกับระบบตรวจโค้ดตามกฎในงานของเรา</li>
+            </ul>
+          </div>
+
+          <div class="card teal">
+            <div class="c-title">📚 ที่มาของเอกสารอ้างอิงหลัก (Source)</div>
+            <p style="font-size:13.5px; line-height:1.6;">
+              <strong>Lim, L., Bannert, M., van der Graaf, J., Fan, Y., Rakovic, M., Singh, S., Molenaar, I., &amp; Gašević, D. (2024).</strong>
+              How do students learn with real-time personalized scaffolds? <em>British Journal of Educational Technology</em>, 55(4), 1309–1327.
+            </p>
+            <div style="background:#fff; padding:10px 12px; border-radius:10px; border:1px solid #99f6e4; font-size:13px; margin-top:4px;">
+              <strong>ลิงก์เข้าถึงบทความฉบับเต็ม:</strong><br />
+              <a href="https://bera-journals.onlinelibrary.wiley.com/doi/10.1111/bjet.13414" target="_blank" rel="noopener" style="color:#0f766e; word-break:break-all; font-weight:600;">
+                https://bera-journals.onlinelibrary.wiley.com/doi/10.1111/bjet.13414
+              </a><br />
+              <span style="color:#64748b; font-size:12px;">DOI: https://doi.org/10.1111/bjet.13414</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; background:linear-gradient(135deg, #1e3a8a, #0f766e); color:#fff; border-radius:14px; padding:16px 22px; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-family:var(--font-head); font-size:17px; font-weight:700;">ขอบคุณสำหรับการรับฟัง • ถาม–ตอบ (Q&amp;A)</div>
+            <div style="font-size:13px; color:#dbeafe; margin-top:2px;">
+              นางสาวพัชราภรณ์ บุญทั่ง (69092136) | วิทยาลัยอาชีวศึกษาแพร่
+            </div>
+          </div>
+          <div style="text-align:right; font-size:12px; color:#99f6e4;">
+            ใช้ปุ่ม ← / → เปลี่ยนสไลด์<br />
+            กด G ดูภาพรวม • กด F เต็มจอ
+          </div>
+        </div>
+      </div>
+      <div class="s-footer">
+        <span>เอกสารอ้างอิงร่วมในงานของเรา: Branch (2009), Merrill (2002), Zimmerman (2002), Hattie &amp; Timperley (2007), Kazemitabaar et al. (2024)</span>
+        <span>11 / 11</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">←</button>
+    <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+    <div class="counter" id="counter">1 / 11</div>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">→</button>
+  </div>
+
+  <!-- Overview Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h3 style="font-family:var(--font-head); font-size:20px;">ภาพรวมสไลด์ทั้งหมด (11 สไลด์)</h3>
+      <button class="btn-top" onclick="toggleOverview()">✕ ปิด (Esc)</button>
+    </div>
+    <div class="ov-grid" id="ovGrid"></div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let cur = 0;
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progBar = document.getElementById('progBar');
+    const counter = document.getElementById('counter');
+    const modal = document.getElementById('modal');
+    const ovGrid = document.getElementById('ovGrid');
+
+    function renderOverview() {
+      ovGrid.innerHTML = slides.map((s, i) => `
+        <div class="ov-item ${i === cur ? 'current' : ''}" onclick="goTo(${i}); toggleOverview();">
+          <div style="font-family:var(--font-head); font-size:11px; color:#5eead4; margin-bottom:4px;">สไลด์ที่ ${String(i + 1).padStart(2, '0')}</div>
+          <div style="font-family:var(--font-head); font-size:13.5px; font-weight:600; line-height:1.4;">${s.dataset.title}</div>
+        </div>
+      `).join('');
+    }
+
+    function update() {
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'prev');
+        if (i === cur) s.classList.add('active');
+        else if (i < cur) s.classList.add('prev');
+      });
+      prevBtn.disabled = cur === 0;
+      nextBtn.disabled = cur === slides.length - 1;
+      counter.textContent = `${cur + 1} / ${slides.length}`;
+      progBar.style.width = `${((cur + 1) / slides.length) * 100}%`;
+      renderOverview();
+    }
+
+    function changeSlide(d) {
+      const n = cur + d;
+      if (n >= 0 && n < slides.length) { cur = n; update(); }
+    }
+    function goTo(i) { cur = i; update(); }
+    function toggleOverview() { modal.classList.toggle('open'); }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (modal.classList.contains('open')) {
+        if (e.key === 'Escape' || e.key.toLowerCase() === 'g') toggleOverview();
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); changeSlide(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); changeSlide(-1); }
+      else if (e.key.toLowerCase() === 'g') toggleOverview();
+      else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    });
+
+    let sx = 0;
+    document.addEventListener('touchstart', (e) => { sx = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - sx;
+      if (Math.abs(diff) > 50) changeSlide(diff < 0 ? 1 : -1);
+    }, { passive: true });
+
+    update();
+  </script>
+</body>
+</html>
